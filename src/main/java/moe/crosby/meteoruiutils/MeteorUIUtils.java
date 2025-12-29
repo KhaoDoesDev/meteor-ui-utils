@@ -64,15 +64,15 @@ public class MeteorUIUtils extends MeteorAddon {
         });
 
         List<Pair<Class<? extends Screen>, String>> screens = List.of(
-            new ObjectObjectImmutablePair<>(HandledScreen.class, "HandledScreen"),
+            new ObjectObjectImmutablePair<>(HandledScreen.class, "Handled Screen"),
             new ObjectObjectImmutablePair<>(LecternScreen.class, "Lectern")
         );
 
         OverlayContainer.hookWindows(screens, (theme, window, screen) -> {
-            WButton clientSideClose = window.add(theme.button("Clientside Close")).expandX().widget();
+            WButton clientSideClose = window.add(theme.button("Client-Side Close")).expandX().widget();
             clientSideClose.action = () -> mc.setScreen(null);
 
-            WButton serverSideClose = window.add(theme.button("Serverside Close")).expandX().widget();
+            WButton serverSideClose = window.add(theme.button("Server-Side Close")).expandX().widget();
             serverSideClose.action = () -> {
                 mc.getNetworkHandler().sendPacket(new CloseHandledScreenC2SPacket(mc.player.currentScreenHandler.syncId));
             };
@@ -102,15 +102,8 @@ public class MeteorUIUtils extends MeteorAddon {
                 }
             };
 
-            WButton load = theme.button("Load");
-            load.visible = false;
-            load.action = () -> {
-                if (storedScreen != null && storedScreenHandler != null) {
-                    mc.setScreen(storedScreen);
-                    mc.player.currentScreenHandler = storedScreenHandler;
-                }
-            };
 
+            WButton load = theme.button("Load");
             WButton save = window.add(theme.button("Save")).expandX().widget();
             save.action = () -> {
                 load.visible = true;
@@ -118,15 +111,23 @@ public class MeteorUIUtils extends MeteorAddon {
                 storedScreenHandler = mc.player.currentScreenHandler;
             };
 
+            load.visible = false;
+            load.action = () -> {
+                if (storedScreen != null && storedScreenHandler != null) {
+                    mc.setScreen(storedScreen);
+                    mc.player.currentScreenHandler = storedScreenHandler;
+                }
+            };
             window.add(load).expandX();
 
             window.add(theme.label("Sync ID: " + mc.player.currentScreenHandler.syncId));
+            window.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
+
             WButton copySyncId = window.add(theme.button("Copy Sync ID")).expandX().widget();
             copySyncId.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.syncId));
             };
 
-            window.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
             WButton copyRevision = window.add(theme.button("Copy Revision")).expandX().widget();
             copyRevision.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.getRevision()));

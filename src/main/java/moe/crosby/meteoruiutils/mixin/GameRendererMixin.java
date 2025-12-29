@@ -30,12 +30,13 @@ public abstract class GameRendererMixin {
             ScreenContainer widgetScreen = screen.meteor_ui_utils$getScreenContainer();
             if (widgetScreen != null) {
                 guiState.clear();
-                var mouseX = (int) mc.mouse.getScaledX(mc.getWindow());
-                var mouseY = (int) mc.mouse.getScaledY(mc.getWindow());
 
-                var context = new DrawContext(mc, guiState);
-
-                widgetScreen.renderCustom(context, mouseX, mouseY, tickCounter.getDynamicDeltaTicks());
+                widgetScreen.renderCustom(
+                    new DrawContext(mc, guiState),
+                    (int) mc.mouse.getScaledX(mc.getWindow()),
+                    (int) mc.mouse.getScaledY(mc.getWindow()),
+                    tickCounter.getDynamicDeltaTicks()
+                );
 
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mc.getFramebuffer().getDepthAttachment(), 1.0);
                 guiRenderer.render(fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
