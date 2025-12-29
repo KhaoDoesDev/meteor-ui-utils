@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Unique;
 public abstract class ScreenMixin implements IScreen {
     @Unique private ScreenContainer container;
 
-    @Unique
-    public void setScreenContainer(ScreenContainer container) {
+    @Override
+    public void meteor_ui_utils$setScreenContainer(ScreenContainer container) {
         this.container = container;
     }
 

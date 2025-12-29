@@ -47,16 +47,16 @@ public class MeteorUIUtils extends MeteorAddon {
     public void onInitialize() {
         MeteorClient.EVENT_BUS.subscribe(this);
 
-        OverlayContainer.hookWindow(SleepingChatScreen.class, "Sleeping Chat", (theme, section, screen) -> {
-            WButton button = section.add(theme.button("Client Wake Up")).expandX().widget();
+        OverlayContainer.hookWindow(SleepingChatScreen.class, "Sleeping Chat", (theme, window, screen) -> {
+            WButton button = window.add(theme.button("Client Wake Up")).expandX().widget();
             button.action = () -> {
                 mc.player.wakeUp();
                 mc.setScreen(null);
             };
         });
 
-        OverlayContainer.hookWindow(SignEditScreen.class, "Sign Edit", (theme, section, screen) -> {
-            WButton button = section.add(theme.button("Clientside Close")).expandX().widget();
+        OverlayContainer.hookWindow(SignEditScreen.class, "Sign Edit", (theme, window, screen) -> {
+            WButton button = window.add(theme.button("Clientside Close")).expandX().widget();
             button.action = () -> {
                 mc.setScreen(null);
                 cancelNextSignPacket = true;
@@ -68,19 +68,19 @@ public class MeteorUIUtils extends MeteorAddon {
             new ObjectObjectImmutablePair<>(LecternScreen.class, "Lectern")
         );
 
-        OverlayContainer.hookWindows(screens, (theme, section, screen) -> {
-            WButton clientSideClose = section.add(theme.button("Clientside Close")).expandX().widget();
+        OverlayContainer.hookWindows(screens, (theme, window, screen) -> {
+            WButton clientSideClose = window.add(theme.button("Clientside Close")).expandX().widget();
             clientSideClose.action = () -> mc.setScreen(null);
 
-            WButton serverSideClose = section.add(theme.button("Serverside Close")).expandX().widget();
+            WButton serverSideClose = window.add(theme.button("Serverside Close")).expandX().widget();
             serverSideClose.action = () -> {
                 mc.getNetworkHandler().sendPacket(new CloseHandledScreenC2SPacket(mc.player.currentScreenHandler.syncId));
             };
 
-            WButton sendPackets = section.add(theme.button("Prevent Packets")).expandX().widget();
+            WButton sendPackets = window.add(theme.button("Prevent Packets")).expandX().widget();
             sendPackets.action = () -> shouldPreventPackets = !shouldPreventPackets;
 
-            WButton delayPackets = section.add(theme.button("Delay Packets")).expandX().widget();
+            WButton delayPackets = window.add(theme.button("Delay Packets")).expandX().widget();
             delayPackets.action = () -> {
                 if (!shouldDelayPackets && !delayedPackets.isEmpty()) {
                     for (var packet : delayedPackets) {
@@ -91,7 +91,7 @@ public class MeteorUIUtils extends MeteorAddon {
                 }
             };
 
-            WButton disconnect = section.add(theme.button("Disconnect")).expandX().widget();
+            WButton disconnect = window.add(theme.button("Disconnect")).expandX().widget();
             disconnect.action = () -> {
                 if (!delayedPackets.isEmpty()) {
                     shouldDelayPackets = false;
@@ -111,23 +111,23 @@ public class MeteorUIUtils extends MeteorAddon {
                 }
             };
 
-            WButton save = section.add(theme.button("Save")).expandX().widget();
+            WButton save = window.add(theme.button("Save")).expandX().widget();
             save.action = () -> {
                 load.visible = true;
                 storedScreen = screen;
                 storedScreenHandler = mc.player.currentScreenHandler;
             };
 
-            section.add(load).expandX();
+            window.add(load).expandX();
 
-            section.add(theme.label("Sync ID: " + mc.player.currentScreenHandler.syncId));
-            WButton copySyncId = section.add(theme.button("Copy Sync ID")).expandX().widget();
+            window.add(theme.label("Sync ID: " + mc.player.currentScreenHandler.syncId));
+            WButton copySyncId = window.add(theme.button("Copy Sync ID")).expandX().widget();
             copySyncId.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.syncId));
             };
 
-            section.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
-            WButton copyRevision = section.add(theme.button("Copy Revision")).expandX().widget();
+            window.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
+            WButton copyRevision = window.add(theme.button("Copy Revision")).expandX().widget();
             copyRevision.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.getRevision()));
             };

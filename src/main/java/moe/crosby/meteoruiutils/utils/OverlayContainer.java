@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.GuiThemes;
-import meteordevelopment.meteorclient.gui.widgets.containers.WSection;
 import meteordevelopment.meteorclient.gui.widgets.containers.WWindow;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,13 +28,11 @@ public class OverlayContainer<T extends Screen> extends ScreenContainer {
 
     @Override
     public void initWidgets() {
-        WWindow window = null;
         for (var entry : OVERLAYS.entrySet()) {
             if (entry.getKey().isAssignableFrom(parentScreen.getClass())) {
                 for (var overlay : entry.getValue()) {
-                    if (window == null) window = add(theme.window("Overlay")).widget();
-                    WSection section = window.add(theme.section(overlay.left())).expandX().widget();
-                    overlay.right().accept(theme, section, parentScreen);
+                    WWindow window = add(theme.window(overlay.left())).widget();
+                    overlay.right().accept(theme, window, parentScreen);
                 }
             }
         }
@@ -43,7 +40,6 @@ public class OverlayContainer<T extends Screen> extends ScreenContainer {
 
     public static void hookWindow(Class<? extends Screen> screenClass, String wWindowName, InitWidgets initWidgets) {
         List<Pair<String, InitWidgets>> list = OVERLAYS.computeIfAbsent(screenClass, k -> new ObjectArrayList<>());
-
         list.add(new ObjectObjectImmutablePair<>(wWindowName, initWidgets));
     }
 
@@ -55,6 +51,6 @@ public class OverlayContainer<T extends Screen> extends ScreenContainer {
 
     @FunctionalInterface
     public interface InitWidgets {
-       void accept(GuiTheme theme, WSection section, Screen screen);
+       void accept(GuiTheme theme, WWindow window, Screen screen);
     }
 }
