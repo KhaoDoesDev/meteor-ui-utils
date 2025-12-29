@@ -1,15 +1,13 @@
-package io.github.racoondog.meteoruiutils;
+package moe.crosby.meteoruiutils;
 
 import com.mojang.logging.LogUtils;
-import io.github.racoondog.meteoruiutils.utils.OverlayContainer;
+import moe.crosby.meteoruiutils.utils.OverlayContainer;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
-import meteordevelopment.meteorclient.gui.GuiTheme;
-import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
 import meteordevelopment.orbit.EventHandler;
 import net.fabricmc.api.EnvType;
@@ -34,7 +32,7 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 @Environment(EnvType.CLIENT)
-public class MeteorUIUTils extends MeteorAddon {
+public class MeteorUIUtils extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
 
     private static final List<Packet<?>> delayedPackets = new ArrayList<>();
@@ -157,11 +155,11 @@ public class MeteorUIUTils extends MeteorAddon {
 
     @Override
     public String getPackage() {
-        return "io.github.racoondog.meteoruiutils";
+        return "moe.crosby.meteoruiutils";
     }
 
     @Override
     public GithubRepo getRepo() {
-        return new GithubRepo("RacoonDog", "meteor-ui-utils", "main");
+        return new GithubRepo("crosby-moe", "meteor-ui-utils", "main");
     }
 }

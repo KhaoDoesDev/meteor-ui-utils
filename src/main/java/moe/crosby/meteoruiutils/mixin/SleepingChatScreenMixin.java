@@ -1,0 +1,98 @@
+package moe.crosby.meteoruiutils.mixin;
+
+import moe.crosby.meteoruiutils.utils.OverlayContainer;
+import moe.crosby.meteoruiutils.utils.ScreenContainer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.SleepingChatScreen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Environment(EnvType.CLIENT)
+@Mixin(SleepingChatScreen.class)
+public abstract class SleepingChatScreenMixin extends ChatScreen {
+    @Unique private ScreenContainer container;
+
+    private SleepingChatScreenMixin(String originalChatText) {
+        super(originalChatText, true);
+    }
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void injectConstructor(CallbackInfo ci) {
+        this.container = new OverlayContainer<>(this);
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void injectInit(CallbackInfo ci) {
+        container.init();
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (container.mouseClicked(click, doubled)) return true;
+        return super.mouseClicked(click, false);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (container.mouseReleased(click)) return true;
+        return super.mouseReleased(click);
+    }
+
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        container.mouseMoved(mouseX, mouseY);
+        super.mouseMoved(mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (container.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) return true;
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
+    public boolean keyReleased(KeyInput input) {
+        if (container.keyReleased(input)) return true;
+        return super.keyReleased(input);
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        if (container.keyPressed(input)) return true;
+        return super.keyPressed(input);
+    }
+
+    @Override
+    public boolean charTyped(CharInput input) {
+        if (container.charTyped(input)) return true;
+        return super.charTyped(input);
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.render(context, mouseX, mouseY, delta);
+        container.renderCustom(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void resize(MinecraftClient client, int width, int height) {
+        container.resize(client, width, height);
+        super.resize(client, width, height);
+    }
+
+    @Override
+    public void removed() {
+        container.removed();
+        super.removed();
+    }
+}

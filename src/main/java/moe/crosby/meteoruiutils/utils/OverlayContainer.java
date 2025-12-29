@@ -1,6 +1,5 @@
-package io.github.racoondog.meteoruiutils.utils;
+package moe.crosby.meteoruiutils.utils;
 
-import io.github.racoondog.meteorsharedaddonutils.features.ScreenContainer;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -43,11 +42,7 @@ public class OverlayContainer<T extends Screen> extends ScreenContainer {
     }
 
     public static void hookWindow(Class<? extends Screen> screenClass, String wWindowName, InitWidgets initWidgets) {
-        List<Pair<String, InitWidgets>> list = OVERLAYS.get(screenClass);
-        if (list == null) {
-            list = new ObjectArrayList<>();
-            OVERLAYS.put(screenClass, list);
-        }
+        List<Pair<String, InitWidgets>> list = OVERLAYS.computeIfAbsent(screenClass, k -> new ObjectArrayList<>());
 
         list.add(new ObjectObjectImmutablePair<>(wWindowName, initWidgets));
     }

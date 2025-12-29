@@ -1,13 +1,16 @@
-package io.github.racoondog.meteoruiutils.mixin;
+package moe.crosby.meteoruiutils.mixin;
 
-import io.github.racoondog.meteorsharedaddonutils.features.ScreenContainer;
-import io.github.racoondog.meteoruiutils.utils.OverlayContainer;
+import moe.crosby.meteoruiutils.utils.OverlayContainer;
+import moe.crosby.meteoruiutils.utils.ScreenContainer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.text.Text;
@@ -18,8 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-//todo fix sign
-//todo fix lectern
 @Environment(EnvType.CLIENT)
 @Mixin(HandledScreen.class)
 public abstract class HandledScreenMixin extends Screen {
@@ -40,16 +41,16 @@ public abstract class HandledScreenMixin extends Screen {
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void injectMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (container.mouseClicked(mouseX, mouseY, button)) {
+    private void injectMouseClicked(Click click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+        if (container.mouseClicked(click, doubled)) {
             cir.setReturnValue(true);
             cir.cancel();
         }
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
-    private void injectMouseReleased(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (container.mouseReleased(mouseX, mouseY, button)) {
+    private void injectMouseReleased(Click click, CallbackInfoReturnable<Boolean> cir) {
+        if (container.mouseReleased(click)) {
             cir.setReturnValue(true);
             cir.cancel();
         }
@@ -62,34 +63,34 @@ public abstract class HandledScreenMixin extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (container.mouseScrolled(mouseX, mouseY, amount)) return true;
-        return super.mouseScrolled(mouseX, mouseY, amount);
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (container.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) return true;
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (container.keyReleased(keyCode, scanCode, modifiers)) return true;
-        return super.keyReleased(keyCode, scanCode, modifiers);
+    public boolean keyReleased(KeyInput input) {
+        if (container.keyReleased(input)) return true;
+        return super.keyReleased(input);
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void injectKeyPressed(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        if (container.keyPressed(keyCode, scanCode, modifiers)) {
+    private void injectKeyPressed(KeyInput input, CallbackInfoReturnable<Boolean> cir) {
+        if (container.keyPressed(input)) {
             cir.setReturnValue(true);
             cir.cancel();
         }
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (container.charTyped(chr, modifiers)) return true;
-        return super.charTyped(chr, modifiers);
+    public boolean charTyped(CharInput input) {
+        if (container.charTyped(input)) return true;
+        return super.charTyped(input);
     }
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void injectRender(MatrixStack matrices, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        container.render(matrices, mouseX, mouseY, delta);
+    private void injectRender(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+        container.renderCustom(context, mouseX, mouseY, delta);
     }
 
     @Override
