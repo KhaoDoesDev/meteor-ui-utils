@@ -3,14 +3,15 @@
   "id": "meteor-ui-utils",
   "version": "${version}",
   "name": "Meteor UI Utils",
-  "description": "Meteorized dupe hunting mod, originally by FlorianMichael and Coderx-Gamer.",
+  "description": "Meteorized dupe hunting mod, originally by FlorianMichael, Coderx-Gamer and MrBreakNFix.",
   "authors": [
-    "Crosby"
+    "Crosby",
+    "Khao"
   ],
   "contact": {
-    "repo": "https://github.com/RacoonDog/meteor-ui-utils",
-    "sources": "https://github.com/RacoonDog/meteor-ui-utils",
-    "issues": "https://github.com/RacoonDog/meteor-ui-utils/issues",
+    "repo": "https://github.com/crosby-moe/meteor-ui-utils",
+    "sources": "https://github.com/crosby-moe/meteor-ui-utils",
+    "issues": "https://github.com/crosby-moe/meteor-ui-utils/issues",
     "discord": "https://discord.gg/4RBmBCFSTc"
   },
   "license": "LGPL-3.0",
@@ -18,7 +19,7 @@
   "environment": "client",
   "entrypoints": {
     "meteor": [
-      "io.github.racoondog.meteoruiutils.MeteorUIUTils"
+      "moe.crosby.meteoruiutils.MeteorUIUtils"
     ]
   },
   "mixins": [
@@ -32,7 +33,7 @@
   },
   "depends": {
     "java": ">=17",
-    "fabricloader": ">=0.12",
+    "fabricloader": ">=0.18.4",
     "minecraft": ">=${mc_version}",
     "meteor-client": "*"
   }

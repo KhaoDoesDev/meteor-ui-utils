@@ -1,15 +1,13 @@
-package io.github.racoondog.meteoruiutils;
+package moe.crosby.meteoruiutils;
 
 import com.mojang.logging.LogUtils;
-import io.github.racoondog.meteoruiutils.utils.OverlayContainer;
+import moe.crosby.meteoruiutils.utils.OverlayContainer;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
-import meteordevelopment.meteorclient.gui.GuiTheme;
-import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
 import meteordevelopment.meteorclient.gui.widgets.pressable.WButton;
 import meteordevelopment.orbit.EventHandler;
 import net.fabricmc.api.EnvType;
@@ -34,7 +32,7 @@ import java.util.List;
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
 @Environment(EnvType.CLIENT)
-public class MeteorUIUTils extends MeteorAddon {
+public class MeteorUIUtils extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
 
     private static final List<Packet<?>> delayedPackets = new ArrayList<>();
@@ -49,16 +47,16 @@ public class MeteorUIUTils extends MeteorAddon {
     public void onInitialize() {
         MeteorClient.EVENT_BUS.subscribe(this);
 
-        OverlayContainer.hookWindow(SleepingChatScreen.class, "Sleeping Chat", (theme, section, screen) -> {
-            WButton button = section.add(theme.button("Client Wake Up")).expandX().widget();
+        OverlayContainer.hookWindow(SleepingChatScreen.class, "Sleeping Chat", (theme, window, screen) -> {
+            WButton button = window.add(theme.button("Client Wake Up")).expandX().widget();
             button.action = () -> {
                 mc.player.wakeUp();
                 mc.setScreen(null);
             };
         });
 
-        OverlayContainer.hookWindow(SignEditScreen.class, "Sign Edit", (theme, section, screen) -> {
-            WButton button = section.add(theme.button("Clientside Close")).expandX().widget();
+        OverlayContainer.hookWindow(SignEditScreen.class, "Sign Edit", (theme, window, screen) -> {
+            WButton button = window.add(theme.button("Clientside Close")).expandX().widget();
             button.action = () -> {
                 mc.setScreen(null);
                 cancelNextSignPacket = true;
@@ -66,23 +64,23 @@ public class MeteorUIUTils extends MeteorAddon {
         });
 
         List<Pair<Class<? extends Screen>, String>> screens = List.of(
-            new ObjectObjectImmutablePair<>(HandledScreen.class, "HandledScreen"),
+            new ObjectObjectImmutablePair<>(HandledScreen.class, "Handled Screen"),
             new ObjectObjectImmutablePair<>(LecternScreen.class, "Lectern")
         );
 
-        OverlayContainer.hookWindows(screens, (theme, section, screen) -> {
-            WButton clientSideClose = section.add(theme.button("Clientside Close")).expandX().widget();
+        OverlayContainer.hookWindows(screens, (theme, window, screen) -> {
+            WButton clientSideClose = window.add(theme.button("Client-Side Close")).expandX().widget();
             clientSideClose.action = () -> mc.setScreen(null);
 
-            WButton serverSideClose = section.add(theme.button("Serverside Close")).expandX().widget();
+            WButton serverSideClose = window.add(theme.button("Server-Side Close")).expandX().widget();
             serverSideClose.action = () -> {
                 mc.getNetworkHandler().sendPacket(new CloseHandledScreenC2SPacket(mc.player.currentScreenHandler.syncId));
             };
 
-            WButton sendPackets = section.add(theme.button("Prevent Packets")).expandX().widget();
+            WButton sendPackets = window.add(theme.button("Prevent Packets")).expandX().widget();
             sendPackets.action = () -> shouldPreventPackets = !shouldPreventPackets;
 
-            WButton delayPackets = section.add(theme.button("Delay Packets")).expandX().widget();
+            WButton delayPackets = window.add(theme.button("Delay Packets")).expandX().widget();
             delayPackets.action = () -> {
                 if (!shouldDelayPackets && !delayedPackets.isEmpty()) {
                     for (var packet : delayedPackets) {
@@ -93,7 +91,7 @@ public class MeteorUIUTils extends MeteorAddon {
                 }
             };
 
-            WButton disconnect = section.add(theme.button("Disconnect")).expandX().widget();
+            WButton disconnect = window.add(theme.button("Disconnect")).expandX().widget();
             disconnect.action = () -> {
                 if (!delayedPackets.isEmpty()) {
                     shouldDelayPackets = false;
@@ -104,7 +102,15 @@ public class MeteorUIUTils extends MeteorAddon {
                 }
             };
 
+
             WButton load = theme.button("Load");
+            WButton save = window.add(theme.button("Save")).expandX().widget();
+            save.action = () -> {
+                load.visible = true;
+                storedScreen = screen;
+                storedScreenHandler = mc.player.currentScreenHandler;
+            };
+
             load.visible = false;
             load.action = () -> {
                 if (storedScreen != null && storedScreenHandler != null) {
@@ -112,24 +118,17 @@ public class MeteorUIUTils extends MeteorAddon {
                     mc.player.currentScreenHandler = storedScreenHandler;
                 }
             };
+            window.add(load).expandX();
 
-            WButton save = section.add(theme.button("Save")).expandX().widget();
-            save.action = () -> {
-                load.visible = true;
-                storedScreen = screen;
-                storedScreenHandler = mc.player.currentScreenHandler;
-            };
+            window.add(theme.label("Sync ID: " + mc.player.currentScreenHandler.syncId));
+            window.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
 
-            section.add(load).expandX();
-
-            section.add(theme.label("Sync ID: " + mc.player.currentScreenHandler.syncId));
-            WButton copySyncId = section.add(theme.button("Copy Sync ID")).expandX().widget();
+            WButton copySyncId = window.add(theme.button("Copy Sync ID")).expandX().widget();
             copySyncId.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.syncId));
             };
 
-            section.add(theme.label("Revision: " + mc.player.currentScreenHandler.getRevision()));
-            WButton copyRevision = section.add(theme.button("Copy Revision")).expandX().widget();
+            WButton copyRevision = window.add(theme.button("Copy Revision")).expandX().widget();
             copyRevision.action = () -> {
                 mc.keyboard.setClipboard(String.valueOf(mc.player.currentScreenHandler.getRevision()));
             };
@@ -157,11 +156,11 @@ public class MeteorUIUTils extends MeteorAddon {
 
     @Override
     public String getPackage() {
-        return "io.github.racoondog.meteoruiutils";
+        return "moe.crosby.meteoruiutils";
     }
 
     @Override
     public GithubRepo getRepo() {
-        return new GithubRepo("RacoonDog", "meteor-ui-utils", "main");
+        return new GithubRepo("crosby-moe", "meteor-ui-utils", "main");
     }
 }

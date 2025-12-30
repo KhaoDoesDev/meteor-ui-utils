@@ -1,11 +1,13 @@
 {
   "required": true,
-  "package": "io.github.racoondog.meteoruiutils.mixin",
+  "package": "moe.crosby.meteoruiutils.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
     "AbstractSignEditScreenMixin",
+    "GameRendererMixin",
     "HandledScreenMixin",
     "LecternScreenMixin",
+    "ScreenMixin",
     "SleepingChatScreenMixin"
   ],
   "injectors": {
